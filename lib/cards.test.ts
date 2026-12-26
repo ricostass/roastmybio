@@ -11,13 +11,13 @@ describe('buildCard', () => {
   it('builds a verdict card from the roast', () => {
     const card = buildCard(roast, { kind: 'verdict', format: '1:1' });
     expect(card).toMatchObject({ kind: 'verdict', heat: 'nochill', cringe: 8.4, format: '1:1' });
-    expect(card?.verdict).toEqual({ setup: 'Not a red flag.', punchline: 'A beige one.' });
+    expect(card?.verdict).toEqual({ setup: '“I\'d never cheat.”', punchline: 'Who was asking?' });
   });
 
   it('freezes line cards at the voice note\'s still frame', () => {
     const card = buildCard(roast, { kind: 'line', line: 1, format: '9:16' });
     expect(card?.line?.target).toBe('PROMPT 2');
-    expect(card?.voice).toEqual({ elapsedSec: 31, durationSec: 52 });
+    expect(card?.voice).toEqual({ elapsedSec: 31, durationSec: 37.9 });
   });
 
   it('returns null without a roast or for a missing line', () => {

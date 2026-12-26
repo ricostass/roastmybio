@@ -181,7 +181,7 @@ export function UploadForm({ mode }: { mode: Mode }) {
           )}
         </label>
         <Thumbnails picked={picked} onRemove={remove} />
-        <div className={s.privacy}>[PRIVACY PROMISE — e.g. screenshots are deleted after analysis; never used for training]</div>
+        <div className={s.privacy}>We read your screenshots once and don&apos;t keep them.</div>
       </div>
 
       <div className={s.uploadRight}>
@@ -232,6 +232,11 @@ export function UploadForm({ mode }: { mode: Mode }) {
         <button type="submit" className={s.submit} disabled={submitting}>
           {submitting ? 'Reading your screenshots…' : roast ? 'Roast my profile' : 'Score my profile'}
         </button>
+        {submitting && (
+          <div className={s.fine} role="status">
+            This can take a minute or two. Keep this page open.
+          </div>
+        )}
         <div className={s.fine}>You&apos;ll see your score and verdict free. Unlock the full review after.</div>
       </div>
     </form>

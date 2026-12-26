@@ -61,11 +61,19 @@ describe('voiceOver', () => {
 
   it('keeps the roast on its estimate when text-to-speech fails', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
-    fetchMock.mockResolvedValueOnce(new Response('rate limited', { status: 429 }));
+    fetchMock.mockResolvedValueOnce(new Response('bad request', { status: 400 }));
     const before = analysis();
     const { analysis: after, voiceNote } = await voiceOver(before);
     expect(after).toEqual(before);
     expect(voiceNote).toBeUndefined();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('tries again once when text-to-speech is briefly unavailable', async () => {
+    fetchMock.mockResolvedValueOnce(new Response('rate limited', { status: 429 }));
+    const { voiceNote } = await voiceOver(analysis());
+    expect(voiceNote).toHaveLength(150 * 96);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
   it('does nothing without a key, a voice note or a script', async () => {

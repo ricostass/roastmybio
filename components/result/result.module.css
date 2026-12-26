@@ -502,41 +502,8 @@
   color: var(--mu);
 }
 
-.voice {
+.voiceSlot {
   margin: 12px 20px 0;
-  background: var(--sf);
-  border: 1px solid var(--hair);
-  border-radius: 20px;
-  padding: 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-.voiceHead {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font: 500 12px var(--mono);
-  color: var(--mu);
-}
-
-.voicePlayer {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-
-.play {
-  width: 56px;
-  height: 56px;
-  border-radius: 50%;
-  border: 0;
-  background: var(--ac);
-  color: var(--acink);
-  cursor: pointer;
-  flex: none;
-  font: 700 16px var(--mono);
 }
 
 .target {

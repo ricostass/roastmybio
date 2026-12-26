@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { VoiceNote } from '@/components/VoiceNote';
 import { cardImageUrl } from '@/lib/cards';
 import { getAnalysis } from '@/lib/store';
 import s from './share.module.css';
@@ -25,7 +26,8 @@ export async function generateMetadata(props: PageProps<'/s/[id]'>): Promise<Met
 
 export default async function SharePage(props: PageProps<'/s/[id]'>) {
   const { id } = await props.params;
-  const roast = getAnalysis(id)?.roast;
+  const analysis = getAnalysis(id);
+  const roast = analysis?.roast;
   if (!roast) notFound();
   return (
     <div className="theme" data-mode="roast">
@@ -39,10 +41,11 @@ export default async function SharePage(props: PageProps<'/s/[id]'>) {
           unoptimized
           priority
         />
+        {analysis.voice && roast.voice.script && <VoiceNote voice={roast.voice} heat={roast.heat} />}
         <Link className={s.cta} href="/?mode=roast#upload">
           Roast mine →
         </Link>
-        <p className={s.fine}>Jokes target what people post, never their looks.</p>
+        <p className={s.fine}>They uploaded it themselves and asked for this.</p>
       </main>
     </div>
   );

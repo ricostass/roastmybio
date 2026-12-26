@@ -1,7 +1,7 @@
 import { PLACEHOLDER_SOURCE } from './scoring';
 import type { Heat, Roast, SeriousReview } from './types';
 
-// Sample copy from the design handoff, used verbatim. Bracketed values are
+// The serious sample is the design handoff's copy, used verbatim. Bracketed values are
 // placeholders that stay in place until real sources are wired up.
 
 export const SAMPLE_SERIOUS: SeriousReview = {
@@ -54,52 +54,105 @@ export const SAMPLE_SERIOUS: SeriousReview = {
   ],
 };
 
-const SAMPLE_LINES = [
-  {
-    target: 'PHOTO 5',
-    joke: "Holding that fish like it's your firstborn. Only thing in this profile you've ever actually caught.",
-    wrong: 'Four of six photos are solo, same angle. None show you with people.',
-  },
-  {
-    target: 'PROMPT 2',
-    quote: "I'd never cheat",
-    joke: "The good news: you'd never cheat. The bad news: that's not loyalty. That's market conditions.",
-    wrong: "The answer says what you won't do, not what you want.",
-  },
-  {
-    target: 'BIO',
-    joke: 'Three emoji and a vibe. Nobody has ever messaged a vibe.',
-    wrong: 'No sentence anyone can reply to. One specific line beats three symbols.',
-  },
-];
+// The sample roasts. All of them are about the same made-up profile as above:
+// a mirror selfie, a group photo, climbing, a fish, the gym, three prompts and
+// a bio that is three emoji. The recordings in public/samples/ read `script`;
+// after changing one, run `npm run record-samples`.
+
+const WRONG = {
+  fish: 'Four of six photos are solo, same angle. None show you with people.',
+  cheat: "The answer says what you won't do, not what you want.",
+  ask: '“Ask me” puts the work on them. Finish the sentence and they have something to reply to.',
+  bio: 'No sentence anyone can reply to. One specific line beats three symbols.',
+};
 
 export const SAMPLE_ROAST: Record<Heat, Roast> = {
   genz: {
     heat: 'genz',
-    verdict: { setup: 'great profile', punchline: 'in 2019' },
+    verdict: { setup: 'wait is that', punchline: 'his fish' },
     cringe: 6.2,
-    lines: SAMPLE_LINES,
-    receipt: [
-      { label: 'PHOTO 1 · bathroom mirror, flash on', cringe: 1.4 },
-      { label: 'PHOTO 5 · the fish, held like a firstborn', cringe: 1.6 },
-      { label: 'PROMPT 1 · “fluent in sarcasm”', cringe: 1.2 },
-      { label: 'PROMPT 3 · “ask me” (we did. nothing.)', cringe: 1.1 },
-      { label: 'BIO · 3 emoji, 0 sentences', cringe: 0.9 },
+    lines: [
+      {
+        target: 'PHOTO 5',
+        joke: "you look like someone handed you that fish, said 'one sec', and never came back",
+        wrong: WRONG.fish,
+      },
+      { target: 'PROMPT 2', quote: "I'd never cheat", joke: "ok. i wasn't worried about it until you said that", wrong: WRONG.cheat },
+      { target: 'PROMPT 3', quote: 'Ask me', joke: "together we could ask you what. ask you WHAT", wrong: WRONG.ask },
+      { target: 'BIO', joke: 'a mountain, a beer and a fish. so the fish is like a whole thing with you', wrong: WRONG.bio },
     ],
-    voice: { durationSec: 41, frameSec: 12 },
+    receipt: [
+      { label: 'PHOTO 5 · fish, unclear whose', cringe: 1.6 },
+      { label: 'PHOTO 1 · bathroom, flash where the face goes', cringe: 1.4 },
+      { label: 'PROMPT 2 · “I\'d never cheat” (nobody asked)', cringe: 1.2 },
+      { label: 'PROMPT 3 · “ask me” (no)', cringe: 1.1 },
+      { label: 'BIO · the fish again', cringe: 0.9 },
+    ],
+    voice: {
+      durationSec: 39.4,
+      frameSec: 12,
+      audioUrl: '/samples/genz.mp3',
+      script: `ok so the first one's a bathroom mirror and the flash is on, so it's just a guy with a light for a head
+
+then there's a fish. and he's holding it like somebody handed it to him and said one sec and then never came back
+
+so i showed my roommate and she goes, is that his fish? and i was like what do you mean, his fish. and we talked about that for like ten minutes
+
+then it says 'together we could', and he put 'ask me'... i'm not gonna ask him
+
+and fun fact about him is, 'i'd never cheat'. which, ok. i wasn't worried about it until now
+
+oh and the bio's a mountain, a beer, and a fish. so the fish is like a whole thing with him
+
+anyway now she wants to know if he put it back, so i might actually have to match with him, which is so—`,
+    },
   },
   nochill: {
     heat: 'nochill',
-    verdict: { setup: 'Not a red flag.', punchline: 'A beige one.' },
+    verdict: { setup: "“I'd never cheat.”", punchline: 'Who was asking?' },
     cringe: 8.4,
-    lines: SAMPLE_LINES,
-    receipt: [
-      { label: 'PHOTOS 1–4 · same angle, four times', cringe: 1.9 },
-      { label: 'PHOTO 5 · fish, firstborn grip', cringe: 2.1 },
-      { label: 'PROMPT 2 · “I\'d never cheat” (market conditions)', cringe: 1.8 },
-      { label: 'PROMPT 3 · “ask me” (we did. nothing.)', cringe: 1.3 },
-      { label: 'BIO · 3 emoji, 0 sentences', cringe: 1.3 },
+    lines: [
+      {
+        target: 'PHOTO 5',
+        joke: "You're supporting that fish's head like it's a newborn. It's dead, man. You can relax.",
+        wrong: WRONG.fish,
+      },
+      {
+        target: 'PROMPT 2',
+        quote: "I'd never cheat",
+        joke: 'They asked for a fun fact. A FUN fact. Nobody was worried about cheating until you brought it up.',
+        wrong: WRONG.cheat,
+      },
+      {
+        target: 'PROMPT 3',
+        quote: 'Ask me',
+        joke: 'They wrote the first half of the sentence for you. You had one half of one sentence to do. You sent it back.',
+        wrong: WRONG.ask,
+      },
+      { target: 'BIO', joke: 'A mountain, a beer and a fish. We KNOW about the fish.', wrong: WRONG.bio },
     ],
-    voice: { durationSec: 52, frameSec: 31 },
+    receipt: [
+      { label: 'PHOTO 5 · supports the head. of a fish.', cringe: 2.1 },
+      { label: 'PHOTOS 1–4 · same angle, four times', cringe: 1.9 },
+      { label: 'PROMPT 2 · “I\'d never cheat” (who asked)', cringe: 1.8 },
+      { label: 'PROMPT 3 · “ask me” (half a sentence)', cringe: 1.3 },
+      { label: 'BIO · the fish. again.', cringe: 1.3 },
+    ],
+    voice: {
+      durationSec: 37.9,
+      frameSec: 31,
+      audioUrl: '/samples/nochill.mp3',
+      script: `Fun fact about me. FUN fact. I'd never cheat... Who's asking?! Who was asking?! I was looking at a climbing wall! I was having a nice time! And now I'm thinking about you cheating!
+
+With who?! You've got six photos, and the only thing you're touching in any of them is a fish!
+
+And you're holding it so... gently. You've got a hand under its head. You're supporting its head! It's dead, man! What do you think's gonna happen to it?!
+
+Okay. Okay. Together we could... Could what? Finish it. Ask me. No! They wrote half the sentence for you! You had one half, of one sentence, and you sent it back!
+
+And then the bio's three emojis. A mountain, a beer, and a fish. We KNOW about the fucking fish!
+
+...You know what, I believe you. You'd never cheat. That's two whole people you'd have to finish a sentence for.`,
+    },
   },
 };
