@@ -249,6 +249,8 @@
 }
 
 .quote {
+  /* Room for four lines, so captions don't move the card while it plays. */
+  min-height: 4.6em;
   font: 600 26px/1.15 var(--display);
   letter-spacing: -0.02em;
   text-wrap: pretty;

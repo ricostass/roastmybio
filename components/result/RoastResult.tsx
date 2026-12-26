@@ -4,39 +4,17 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { Waveform } from '@/components/Waveform';
+import { VoiceNote } from '@/components/VoiceNote';
 import { Wordmark } from '@/components/Wordmark';
 import { cardImageUrl, type CardRequest } from '@/lib/cards';
-import { clock, lowerFirst, metaLine } from '@/lib/format';
-import { CARD_FORMATS, type Analysis, type Roast } from '@/lib/types';
+import { lowerFirst, metaLine } from '@/lib/format';
+import { CARD_FORMATS, type Analysis } from '@/lib/types';
 import { BRAND } from '@/lib/brand';
-import { usePlayback } from '@/lib/use-playback';
 import { SampleNotice } from './ScoreBlock';
 import s from './result.module.css';
 
 /** The MP4 (card animated with the voice note) isn't rendered yet. */
 const VIDEO_READY = false;
-
-function VoiceNote({ roast }: { roast: Roast }) {
-  const { durationSec, audioUrl } = roast.voice;
-  const { playing, elapsed, progress, toggle } = usePlayback(durationSec, audioUrl);
-  return (
-    <section className={s.voice} aria-label="Voice note">
-      <div className={s.voiceHead}>
-        <span>VOICE NOTE · {roast.heat === 'genz' ? 'GEN Z' : 'NO CHILL'}</span>
-        <span>
-          {clock(elapsed)} / {clock(durationSec)}
-        </span>
-      </div>
-      <div className={s.voicePlayer}>
-        <button type="button" className={s.play} onClick={toggle} aria-label={playing ? 'Pause voice note' : 'Play voice note'}>
-          {playing ? '❚❚' : '▶'}
-        </button>
-        <Waveform progress={progress} height={52} />
-      </div>
-    </section>
-  );
-}
 
 async function cardFiles(id: string, reqs: CardRequest[]) {
   return Promise.all(
@@ -61,6 +39,7 @@ export function RoastResult({ analysis }: { analysis: Analysis }) {
   const roast = analysis.roast!;
   const [status, setStatus] = useState<string | null>(null);
   const [switching, setSwitching] = useState(false);
+  const [switchError, setSwitchError] = useState<string | null>(null);
 
   async function share(reqs: CardRequest[], withVoice = false) {
     setStatus('Making your cards…');
@@ -88,12 +67,20 @@ export function RoastResult({ analysis }: { analysis: Analysis }) {
 
   async function genZTake() {
     setSwitching(true);
-    const res = await fetch(`/api/roast/${analysis.id}/genz`, { method: 'POST' });
-    const data = (await res.json()) as { id?: string };
-    if (data.id) router.push(`/result/${data.id}`);
-    else setSwitching(false);
+    setSwitchError(null);
+    try {
+      const res = await fetch(`/api/roast/${analysis.id}/genz`, { method: 'POST' });
+      const data = (await res.json()) as { id?: string; error?: string };
+      if (!data.id) throw new Error(data.error);
+      router.push(`/result/${data.id}`);
+    } catch (err) {
+      setSwitchError((err instanceof Error && err.message) || 'Something went wrong. Try again.');
+      setSwitching(false);
+    }
   }
 
+  // A note that came back without its own script reads the roast lines.
+  const voice = roast.voice.script ? roast.voice : { ...roast.voice, script: roast.lines.map((l) => l.joke).join('\n\n') };
   const verdict = `${roast.verdict.setup} ${roast.verdict.punchline}`;
   return (
     <div className="theme" data-mode="roast">
@@ -146,7 +133,11 @@ export function RoastResult({ analysis }: { analysis: Analysis }) {
           )}
         </div>
 
-        {analysis.voice && <VoiceNote roast={roast} />}
+        {analysis.voice && (
+          <div className={s.voiceSlot}>
+            <VoiceNote voice={voice} heat={roast.heat} />
+          </div>
+        )}
 
         <section className={s.section} style={{ paddingTop: 28 }}>
           <h2 className={s.label}>THE ROAST · {roast.lines.length} LINES</h2>
@@ -169,6 +160,11 @@ export function RoastResult({ analysis }: { analysis: Analysis }) {
             <button type="button" className={s.outline} onClick={genZTake} disabled={switching}>
               {switching ? 'Opening the comment section…' : 'Get the Gen Z take'}
             </button>
+          )}
+          {switchError && (
+            <div className={s.status} role="alert">
+              {switchError}
+            </div>
           )}
           <Link href={`/result/${analysis.id}?view=serious`} className={s.footLink}>
             Read the full serious review →

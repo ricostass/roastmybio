@@ -1,0 +1,92 @@
+.voice {
+  background: var(--sf);
+  border: 1px solid var(--hair);
+  border-radius: 20px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font: 500 12px var(--mono);
+  color: var(--mu);
+}
+
+.player {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.play {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: 0;
+  background: var(--ac);
+  color: var(--acink);
+  cursor: pointer;
+  flex: none;
+  font: 700 16px var(--mono);
+}
+
+.play:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.track {
+  position: relative;
+  flex: 1;
+  display: flex;
+  border-radius: 8px;
+}
+
+/* The waveform is the visible slider; the real one sits on top of it. */
+.track input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.track:focus-within:has(:focus-visible) {
+  outline: 3px solid var(--ac);
+  outline-offset: 2px;
+}
+
+.caption {
+  margin: 0;
+  min-height: 2.4em;
+  font: 600 20px/1.2 var(--display);
+  letter-spacing: -0.02em;
+  text-wrap: pretty;
+}
+
+.note {
+  margin: 0;
+  font: 400 13px/1.4 var(--body);
+  color: var(--mu);
+}
+
+.script {
+  font: 400 15px/1.5 var(--body);
+}
+
+.script summary {
+  cursor: pointer;
+  font-weight: 500;
+  font-size: 14px;
+  color: var(--mu);
+}
+
+.script p {
+  margin: 12px 0 0;
+}

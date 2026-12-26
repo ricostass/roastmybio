@@ -40,7 +40,7 @@ function SeriousSample() {
 }
 
 function RoastSample() {
-  const { playing, elapsed, progress, toggle } = usePlayback(ROAST.voice.durationSec, ROAST.voice.audioUrl, ROAST.voice.frameSec);
+  const { playing, elapsed, progress, toggle, caption } = usePlayback(ROAST.voice, ROAST.heat);
   const filled = meterBlocks(ROAST.cringe);
   return (
     <div className={s.sample}>
@@ -58,8 +58,14 @@ function RoastSample() {
         </span>
       </div>
       <div className={s.quote}>
-        The good news: you&apos;d never cheat. The bad news: that&apos;s not loyalty.{' '}
-        <span className={s.accent}>That&apos;s market conditions.</span>
+        {playing && caption ? (
+          caption
+        ) : (
+          <>
+            You&apos;re supporting that fish&apos;s head like it&apos;s a newborn. It&apos;s dead, man.{' '}
+            <span className={s.accent}>You can relax.</span>
+          </>
+        )}
       </div>
       <div className={`${s.sampleFoot} ${s.cringeRow}`}>
         <div>

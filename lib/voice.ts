@@ -23,20 +23,33 @@ const DELIVERY: Record<Heat, { voice: string; instructions: string }> = {
   },
 };
 
-async function speak(text: string, voice: string, instructions: string): Promise<Uint8Array> {
+// What separates someone telling you this from someone reading it to you.
+const TIMING =
+  " You are a real person talking off the top of your head into a phone, not a voice actor, announcer or comedian on a stage. Never sound like you're reading. Don't sell the jokes or sing-song the punchlines: say the funny part as if you don't know it's funny, then leave a tiny gap before moving on. A blank line is a real pause, long enough to think. Three dots are a hesitation. A dash means you cut yourself off.";
+
+async function request(text: string, voice: string, instructions: string) {
   const base = (process.env.OPENAI_BASE_URL || 'https://api.openai.com/v1').replace(/\/$/, '');
-  const res = await fetch(`${base}/audio/speech`, {
+  return fetch(`${base}/audio/speech`, {
     method: 'POST',
     headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({
       model: process.env.OPENAI_TTS_MODEL || 'gpt-4o-mini-tts',
       voice,
       input: text,
-      instructions,
+      instructions: instructions + TIMING,
       response_format: 'mp3',
     }),
     signal: AbortSignal.timeout(60_000),
   });
+}
+
+async function speak(text: string, voice: string, instructions: string): Promise<Uint8Array> {
+  let res = await request(text, voice, instructions);
+  // Rate limits and server hiccups usually clear in a moment; anything else won't.
+  if (res.status === 429 || res.status >= 500) {
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+    res = await request(text, voice, instructions);
+  }
   if (!res.ok) throw new Error(`Text-to-speech failed (${res.status}): ${(await res.text()).slice(0, 300)}`);
   return new Uint8Array(await res.arrayBuffer());
 }
@@ -57,7 +70,8 @@ export async function recordVoiceNote(
 /**
  * Records the voice note for a roast that asked for one, and points the
  * player at it. Without a key, a script or working text-to-speech, the roast
- * is returned as it was: the player then runs on its clock.
+ * is returned as it was: the player then reads the script in the device's own
+ * voice.
  */
 export async function voiceOver(analysis: Analysis): Promise<{ analysis: Analysis; voiceNote?: Uint8Array<ArrayBuffer> }> {
   const roast = analysis.roast;
